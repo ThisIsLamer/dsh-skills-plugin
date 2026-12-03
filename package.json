@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-manager",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Skills page in the DeepSeek Harness Web sidebar: lists the skills installed in the user skill root, toggles each one globally or per workspace, and shows full instructions in a popup.",
   "type": "module",
   "exports": {

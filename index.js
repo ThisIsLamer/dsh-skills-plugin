@@ -47,11 +47,15 @@ import { join } from 'node:path';
 export const inject = ['connection'];
 
 // No Config schema and no runtime dependencies: the package installs from a
-// plain git checkout with no registry access. The single option is read
+// plain git checkout with no registry access. The options are read
 // defensively in apply().
 //
 //   skillsDir — absolute path of the managed skill root
 //               (row `config` key; empty or absent means $DSH_HOME/skills).
+//   language  — the page's own language: 'auto' (follow the harness UI
+//               locale; the UI itself ships English and Chinese only),
+//               or 'en' | 'ru' | 'zh' to render the plugin's page and popup
+//               in that language regardless of the UI locale.
 
 const ROUTE_PREFIX = '/api/skill-manager';
 const DISABLED_DIR = '.disabled';
@@ -83,10 +87,16 @@ class HttpError extends Error {
   }
 }
 
+/** The plugin's own page language: 'auto' or one of the shipped dicts. */
+function normalizeLanguage(value) {
+  return typeof value === 'string' && ['en', 'ru', 'zh'].includes(value) ? value : 'auto';
+}
+
 export function apply(ctx, config) {
   const configured = (config?.skillsDir ?? '').trim();
   const root = configured !== '' ? configured : join(process.env.DSH_HOME ?? '.', 'skills');
-  console.info('skill-manager: host half active', { root });
+  const language = normalizeLanguage(config?.language);
+  console.info('skill-manager: host half active', { root, language });
   // Workspaces come from the host's workspace registry when present; the
   // plugin still loads (with an empty list) without it.
   const workspaceList = () => {
@@ -97,7 +107,7 @@ export function apply(ctx, config) {
       return [];
     }
   };
-  const manager = new SkillRoot(root, join(root, DISABLED_DIR), workspaceList);
+  const manager = new SkillRoot(root, join(root, DISABLED_DIR), workspaceList, language);
   ctx.effect(() => () => manager.dispose(), 'skill-manager: storage');
 
   const routes = [
@@ -158,10 +168,11 @@ function requireName(body) {
 // ---------------------------------------------------------------------------
 
 class SkillRoot {
-  constructor(root, disabledRoot, workspaceList) {
+  constructor(root, disabledRoot, workspaceList, language = 'auto') {
     this.root = root;
     this.disabledRoot = disabledRoot;
     this.workspaceList = workspaceList;
+    this.language = language;
   }
 
   dispose() {
@@ -194,7 +205,7 @@ class SkillRoot {
         else if (status === 'local') skill.localIn.push(workspace.path);
       }
     }));
-    return Response.json({ dir: this.root, disabledDir: this.disabledRoot, workspaces, skills }, { headers: { 'cache-control': 'no-store' } });
+    return Response.json({ dir: this.root, disabledDir: this.disabledRoot, language: this.language, workspaces, skills }, { headers: { 'cache-control': 'no-store' } });
   }
 
   /** The workspace registry's records, deduplicated by path. */

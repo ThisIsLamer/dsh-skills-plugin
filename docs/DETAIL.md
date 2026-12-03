@@ -39,6 +39,20 @@ per-workspace availability control.
 | Field | Default | Meaning |
 |---|---|---|
 | `skillsDir` | `$DSH_HOME/skills` | Absolute path of the managed skill root |
+| `language` | `auto` | The page's own language: `auto` (follow the harness UI locale) or `en` / `ru` / `zh` |
+
+| Поле | По умолчанию | Значение |
+|---|---|---|
+| `skillsDir` | `$DSH_HOME/skills` | Абсолютный путь управляемого корня |
+| `language` | `auto` | Язык страницы: `auto` (язык UI харнесса) или `en` / `ru` / `zh` |
+
+The harness UI itself ships English and Chinese only; `language` makes this
+plugin's page and popup render in another language regardless of the UI
+locale.
+
+UI харнесса сам знает только английский и китайский; `language` позволяет
+странице и попапу этого плагина рендериться на другом языке независимо от
+языка UI.
 
 No runtime dependencies; installs from a plain git checkout.
 Без рантайм-зависимостей; ставится прямо из git-чекаута.

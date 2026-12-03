@@ -430,7 +430,28 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       ctx.effect(() => ctx.locale.register(NS, { en, ru, zh }), 'skill-manager: dictionaries');
-      const t = ctx.locale.bind(NS);
+      const tAuto = ctx.locale.bind(NS);
+
+      // The harness UI itself ships English and Chinese only. The host row's
+      // `language` option ('auto' | 'en' | 'ru' | 'zh') lets this plugin's
+      // page and popup render in another language regardless of the UI
+      // locale; 'auto' follows the UI locale with an English fallback.
+      let language = 'auto';
+      const dictionaries = { en, ru, zh };
+      const interpolate = (text, params) => {
+        if (params === undefined) return text;
+        let out = text;
+        for (const [name, value] of Object.entries(params)) out = out.replaceAll(`{${name}}`, String(value));
+        return out;
+      };
+      const t = (key, params) => {
+        if (language === 'auto') return tAuto(key, params);
+        const dict = dictionaries[language] ?? dictionaries.en;
+        return interpolate(dict[key] ?? dictionaries.en[key] ?? key, params);
+      };
+      const setLanguage = (value) => {
+        language = typeof value === 'string' && value in dictionaries ? value : 'auto';
+      };
 
       const style = document.createElement('style');
       style.textContent = CSS;
@@ -462,7 +483,7 @@ window.__ModuleLoader__.load({
       };
 
       /** The main page: the managed skill list with one switch per skill. */
-      function SkillsPage({ api, t }) {
+      function SkillsPage({ api, t, setLanguage }) {
         const [state, setState] = React.useState(null);
         const [error, setError] = React.useState(null);
         const [busy, setBusy] = React.useState(null);
@@ -471,11 +492,13 @@ window.__ModuleLoader__.load({
         const load = React.useCallback(async () => {
           try {
             setError(null);
-            setState(await api.load());
+            const next = await api.load();
+            setLanguage?.(next?.language);
+            setState(next);
           } catch (e) {
             setError(e);
           }
-        }, [api]);
+        }, [api, setLanguage]);
 
         React.useEffect(() => { load(); }, [load]);
 
@@ -701,7 +724,7 @@ window.__ModuleLoader__.load({
         name: 'main',
         key: PANEL_ID,
         locale: NS,
-        inject: () => ({ api, t }),
+        inject: () => ({ api, t, setLanguage }),
       }, SkillsPage), 'skill-manager: main panel');
 
       // Tasks sits at order 11; Skills takes the row right below it.

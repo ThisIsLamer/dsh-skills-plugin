@@ -54,7 +54,7 @@ const fakeCtx = {
 };
 
 const host = await import(new URL('index.js', root));
-host.apply(fakeCtx, { skillsDir: fixtures.pathname });
+host.apply(fakeCtx, { skillsDir: fixtures.pathname, language: 'ru' });
 
 const routes = new Map(registered.map((route) => [route.path, route]));
 const PREFIX = '/api/skill-manager';
@@ -85,6 +85,7 @@ const call = async (endpoint, body) => {
   assert.equal(json.skills.find((skill) => skill.name === 'beta').userInvocable, true);
   assert.deepEqual(json.workspaces, [{ path: workspace.pathname, title: 'Fixture WS', exists: true }]);
   assert.equal(json.dir, fixtures.pathname);
+  assert.equal(json.language, 'ru', 'language option passes through state');
 }
 
 // Read: frontmatter stripped, description and markdown body kept.
@@ -370,6 +371,7 @@ globalThis.fetch = async (url, init) => {
     return Response.json({
       dir: '/x/skills',
       disabledDir: '/x/skills/.disabled',
+      language: 'ru',
       workspaces: [{ path: '/ws/one', title: 'One', exists: true }],
       skills: [
         { name: 'alpha', description: 'Alpha skill.', kind: 'bundle', enabled: true, version: '1.0', files: 3, bytes: 2048, offIn: [...stubOff], localIn: [] },
@@ -432,6 +434,18 @@ const switches = [];
 collect(tree, switches, (node) => node.type === 'Switch');
 assert.equal(switches.length, 2, 'one switch per skill');
 assert.deepEqual(switches.map((entry) => [entry.props.checked, entry.props.disabled]), [[true, false], [false, false]], 'alpha on, beta off');
+
+// The language override renders the page in the configured language.
+const headings1 = [];
+collect(tree, headings1, (node) => node.type === 'h1');
+const textOfNode = (node) => {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (node === null || node === undefined) return '';
+  if (Array.isArray(node)) return node.map(textOfNode).join('');
+  if (typeof node.children === 'string') return node.children;
+  return (node.children ?? []).map(textOfNode).join('');
+};
+assert.equal(textOfNode(headings1[0]), 'Скилы', 'page title follows the language option');
 
 // Clicking the alpha row opens the popup: description, workspace switch, markdown body.
 const rows = [];
@@ -505,7 +519,7 @@ assert.ok(fetchLog.filter((entry) => entry.url.endsWith('/state')).length > stat
 // Close the popup, then reopen it: the persisted override must show without
 // a page reload (the dialog reads the live record from the refreshed state).
 const closeButtons = [];
-collect(tree, closeButtons, (node) => node.type === 'button' && node.props['aria-label'] === 'Close');
+collect(tree, closeButtons, (node) => node.type === 'button' && (node.props['aria-label'] === 'Close' || node.props['aria-label'] === 'Закрыть'));
 assert.ok(closeButtons.length > 0, 'dialog close button present');
 closeButtons[0].props.onClick();
 await settle();

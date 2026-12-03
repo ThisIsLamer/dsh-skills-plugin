@@ -85,6 +85,7 @@ const call = async (endpoint, body) => {
   const { status, json } = await call('state');
   assert.equal(status, 200);
   assert.equal(json.dir, fixtures.pathname);
+  assert.equal(json.language, 'auto', 'language defaults to auto');
   assert.equal(json.disabledDir.endsWith('/.disabled'), true);
   assert.deepEqual(json.skills.map((skill) => [skill.name, skill.kind, skill.enabled]).sort(),
     [['alpha', 'bundle', true], ['beta', 'file', true]]);

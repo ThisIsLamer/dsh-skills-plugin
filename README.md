@@ -129,8 +129,13 @@ Optional frontmatter keys: `whenToUse`, `metadata`,
 | Field | Default | Meaning |
 |---|---|---|
 | `skillsDir` | `$DSH_HOME/skills` | Absolute path of the managed skill root |
+| `language` | `auto` | The page's own language: `auto` (follow the harness UI locale) or `en` / `ru` / `zh` |
 
-Set it in the `config` of the `skill-manager` row in the profile patch.
+The harness UI itself ships English and Chinese only; `language` makes this
+plugin's page and popup render in another language (Russian, for example)
+regardless of the UI locale.
+
+Set fields in the `config` of the `skill-manager` row in the profile patch.
 
 ## API routes (host, authenticated Connection Fetch)
 
