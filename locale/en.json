@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Skill Manager",
+    "description": "The Skills page in the sidebar: lists the skills installed in the DSH user skill root and toggles each one on or off. A disabled skill moves into the root's .disabled subfolder and disappears from agent catalogs; the skill provider's watcher refreshes sessions without a restart.",
+    "detail": "docs/DETAIL.md"
+  }
+}

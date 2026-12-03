@@ -1,0 +1,57 @@
+{
+  "name": "dsh-skill-manager",
+  "version": "1.1.0",
+  "description": "Skills page in the DeepSeek Harness Web sidebar: lists the skills installed in the user skill root, toggles each one globally or per workspace, and shows full instructions in a popup.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node test/load.mjs && node test/smoke.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/ThisIsLamer/dsh-skills-plugin.git"
+  },
+  "homepage": "https://github.com/ThisIsLamer/dsh-skills-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/ThisIsLamer/dsh-skills-plugin/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "skills",
+    "agent-skills",
+    "plugin"
+  ],
+  "license": "MIT",
+  "author": "ThisIsLamer"
+}
