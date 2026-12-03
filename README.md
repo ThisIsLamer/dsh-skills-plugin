@@ -1,51 +1,51 @@
 # dsh-skills-plugin
 
-**Skills page for the DeepSeek Harness Web GUI** — кнопка **Skills** в сайдбаре
-(сразу под **Tasks**): список установленных скилов, вкл/выкл каждого, попап с
-подробным описанием и управлением доступностью по воркспейсам.
+**English** | [Русский](README.ru.md)
 
-*A Skills page for the DeepSeek Harness Web GUI: a **Skills** sidebar button
-(right under **Tasks**) listing installed agent skills, with a global on/off
-switch per skill, a details popup, and per-workspace availability control.*
+**Skills page for the DeepSeek Harness Web GUI** — a **Skills** sidebar button
+(right under the plugin area) listing installed agent skills, with a global
+on/off switch per skill, a details popup, and per-workspace availability
+control.
 
 ![Skills page](docs/screenshot-skills.png)
 
-## Возможности
+## Features
 
-- **Список скилов** из пользовательского корня (`$DSH_HOME/skills`) — имя,
-  описание, тип (папка/файл), версия, лицензия, число файлов, размер.
-- **Глобальное вкл/выкл** — выключение переносит бандл скила в
-  `<корень>/.disabled/`, где одноуровневый discovery харнесса его больше не
-  видит: скил мгновенно исчезает из каталога модели и из меню `/`, без
-  перезапуска. Включение возвращает обратно.
-- **Попап с подробным описанием** — клик по скилу открывает метаданные, полное
-  описание и отрендеренные инструкции из SKILL.md (заголовки, списки, таблицы,
-  блоки кода — собственный рендер без внешних зависимостей).
-- **Вкл/выкл по воркспейсам** — выключение пишет маркер-бандл в
-  `<воркспейс>/.dsh/skills/<имя>/`, который побеждает пользовательский корень
-  по приоритету, и скил скрывается **только внутри этого воркспейса**; в
-  остальных остаётся. Локальный скил воркспейса с тем же именем не трогается
-  (показывается бейдж «local copy»).
+- **Skill list** from the user skill root (`$DSH_HOME/skills`) — name,
+  description, kind (folder/file), version, license, file count, size.
+- **Global on/off toggle** — switching off moves the skill bundle into
+  `<root>/.disabled/`, where the harness's one-level discovery no longer sees
+  it: the skill instantly disappears from the model catalog and the `/` menu,
+  with no restart. Switching on moves it back.
+- **Details popup** — click a skill for its metadata, the full description,
+  and the rendered SKILL.md instructions (headings, lists, tables, code
+  blocks — rendered by the plugin's own dependency-free markdown renderer).
+- **Per-workspace availability** — switching off writes a marker bundle into
+  `<workspace>/.dsh/skills/<name>/`, which outranks the user root, so the
+  skill is hidden **inside that workspace only**; every other workspace keeps
+  it. A workspace's own local skill with the same name is never touched (it
+  gets a "local copy" badge instead).
 
 ![Details popup](docs/screenshot-popup.png)
 
-Плагин не имеет рантайм-зависимостей: ставится прямо из git-чекаута, без
-обращений к npm-registry. Все изменения подхватываются вотчером скил-провайдера
-живьём — каталоги агентов обновляются на следующем шаге сессии.
+The plugin has no runtime dependencies: it installs from a plain git checkout
+with no npm registry access. Every change is picked up live by the skill
+provider's directory watcher — agent catalogs update on the session's next
+step.
 
-## Установка
+## Installation
 
-### Через веб-интерфейс
+### Through the Web GUI
 
-1. Откройте **Plugins** в левом сайдбаре.
-2. **Add plugin** → введите `ThisIsLamer/dsh-skills-plugin`
-   (или полный адрес `https://github.com/ThisIsLamer/dsh-skills-plugin`).
-3. Дождитесь окончания установки → **Enable now**.
-4. Обновите страницу (F5) — в сайдбаре под **Tasks** появится **Skills**.
+1. Open **Plugins** in the left sidebar.
+2. **Add plugin** → enter `ThisIsLamer/dsh-skills-plugin`
+   (or the full address `https://github.com/ThisIsLamer/dsh-skills-plugin`).
+3. Wait for the installation to finish → **Enable now**.
+4. Refresh the page (F5) — **Skills** appears in the sidebar.
 
-### Вручную через профиль
+### Manually through the profile
 
-В `package.json` вашего профиля (например `$DSH_HOME/profiles/web/`):
+In your profile's `package.json` (for example `$DSH_HOME/profiles/web/`):
 
 ```json
 {
@@ -60,95 +60,97 @@ switch per skill, a details popup, and per-workspace availability control.*
 }
 ```
 
-затем в директории профиля:
+then, inside the profile directory:
 
 ```sh
 pnpm install --no-frozen-lockfile
 ```
 
-и обновите страницу. Бандл подключает строку `skill-manager` через собственный
-`cordis.patch.yml`, отдельных строк в патч профиля добавлять не нужно.
+and refresh the page. The bundle inserts its `skill-manager` row through its
+own `cordis.patch.yml`; no extra profile patch rows are needed.
 
-> Пакет называется `dsh-skill-manager` — это имя, под которым он резолвится и
-> показывается в инвентаре плагинов; репозиторий `dsh-skills-plugin` — его дом.
+> The package is named `dsh-skill-manager` — that is the name it resolves and
+> appears under in the plugin inventory; the `dsh-skills-plugin` repository is
+> its home.
 
-## Как добавить новый скилл
+## Adding a new skill
 
-Скилы — это обычные папки на диске, плагин только управляет их видимостью.
-Установку удобно поручить агенту прямо в чат — он всё сделает сам:
+Skills are plain folders on disk; the plugin only controls their visibility.
+Installation is conveniently delegated to the agent right in the chat — it
+does everything itself:
 
-> **добавь скилл leanrea**
+> **add the leanrea skill**
 
-или сразу со ссылкой:
+or with the link straight away:
 
-> **добавь этот скилл: https://github.com/aicodeking/leanrea**
+> **add this skill: https://github.com/aicodeking/leanrea**
 
-Агент по такой просьбе:
+Given such a request the agent:
 
-1. находит репозиторий по имени (поиск по GitHub) или берёт данную ссылку;
-2. проверяет формат: скил — это директория-бандл `<имя>/SKILL.md` (или плоский
-   `<имя>.md`) с YAML-frontmatter, где обязательны `name` (kebab-case) и
-   `description`;
-3. копирует бандл в `$DSH_HOME/skills/<имя>/` — пользовательский корень виден
-   во всех воркспейсах (для записи вне воркспейса агенту нужен Full access —
-   подтвердите его, если харнесс спросит);
-4. по желанию переводит `description` (а иногда и тело) на русский — попросите
-   об этом в той же фразе;
-5. скил сразу появляется в каталоге модели (вотчер подхватывает без
-   перезапуска) и на странице **Skills**.
+1. finds the repository by name (GitHub search) or takes the given link;
+2. checks the format: a skill is a directory bundle `<name>/SKILL.md` (or a
+   flat `<name>.md`) with YAML frontmatter where `name` (kebab-case) and
+   `description` are required;
+3. copies the bundle into `$DSH_HOME/skills/<name>/` — the user root is
+   visible in every workspace (writing outside the workspace needs Full
+   access — confirm it if the harness asks);
+4. optionally translates the `description` (and sometimes the body) — just
+   ask for it in the same message;
+5. the skill immediately appears in the model catalog (the watcher picks it
+   up with no restart) and on the **Skills** page.
 
-Примеры репозиториев, которые ставятся так без единой правки:
+Example repositories that install this way without a single edit:
 
-| Скил | Репозиторий |
+| Skill | Repository |
 |---|---|
-| [hallmark](https://github.com/Nutlope/hallmark) | дизайн сайтов «руками, а не генератором» |
-| [impeccable](https://github.com/pbakaus/impeccable) | frontend-крафт, UX-ревью, дизайн-системы |
-| [leanrea](https://github.com/aicodeking/leanrea) | реверс-инжиниринг бинарников и бандлов |
+| [hallmark](https://github.com/Nutlope/hallmark) | websites that look designed, not generated |
+| [impeccable](https://github.com/pbakaus/impeccable) | frontend craft, UX review, design systems |
+| [leanrea](https://github.com/aicodeking/leanrea) | reverse engineering of binaries and bundles |
 
-Формат SKILL.md для собственных скилов:
+The SKILL.md format for your own skills:
 
 ```markdown
 ---
 name: my-skill
-description: Что делает скил и когда его применять (видно модели в каталоге).
+description: What the skill does and when to use it (shown to the model in the catalog).
 ---
 
-# Инструкции
+# Instructions
 
-Полный текст, который модель получает при загрузке скила…
+The full text the model receives when the skill is loaded…
 ```
 
-Опциональные ключи frontmatter: `whenToUse`, `metadata`,
-`disable-model-invocation` (только для ручного вызова `/имя`),
-`user-invocable: false` (только для модели).
+Optional frontmatter keys: `whenToUse`, `metadata`,
+`disable-model-invocation` (manual `/name` invocation only),
+`user-invocable: false` (model only).
 
-## Конфигурация
+## Configuration
 
-| Поле | По умолчанию | Значение |
+| Field | Default | Meaning |
 |---|---|---|
-| `skillsDir` | `$DSH_HOME/skills` | Абсолютный путь управляемого корня |
+| `skillsDir` | `$DSH_HOME/skills` | Absolute path of the managed skill root |
 
-Задаётся в `config` строки `skill-manager` в патче профиля.
+Set it in the `config` of the `skill-manager` row in the profile patch.
 
-## Маршруты (host, authenticated Connection Fetch)
+## API routes (host, authenticated Connection Fetch)
 
 - `GET /api/skill-manager/state` — `{ dir, disabledDir, workspaces, skills }`
 - `POST /api/skill-manager/read` `{ name }` — `{ name, description, body }`
 - `POST /api/skill-manager/toggle` `{ name, enabled }`
 - `POST /api/skill-manager/workspace-toggle` `{ name, workspace, off }`
 
-## Разработка
+## Development
 
 ```sh
-git clone git@github.com:ThisIsLamer/dsh-skills-plugin.git
+git clone https://github.com/ThisIsLamer/dsh-skills-plugin.git
 cd dsh-skills-plugin
-node test/load.mjs   # загрузка в настоящем Cordis Context + round-trip роутов
-node test/smoke.mjs  # оба тайфа: маршруты/ошибки/конфликты; рендер и тумблеры
+node test/load.mjs   # load test in a real Cordis Context + route round-trip
+node test/smoke.mjs  # both halves: routes/errors/conflicts; rendering and toggles
 ```
 
-Локальная установка для отладки: **Plugins → Add plugin** → путь к
-директории чекаута.
+Local installation for debugging: **Plugins → Add plugin** → the path to the
+checkout directory.
 
 ## License
 
-MIT — см. [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
